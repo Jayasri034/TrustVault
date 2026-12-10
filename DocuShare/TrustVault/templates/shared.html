@@ -1,0 +1,45 @@
+
+{% extends "base.html" %}
+
+{% block title %}Shared Documents | TrustVault{% endblock %}
+
+{% block content %}
+<section class="dashboard-card">
+    <h1>Shared Documents</h1>
+    <p class="subtitle">Documents shared with your account.</p>
+
+    {% if received %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Document</th>
+                    <th>Owner</th>
+                    <th>Permission</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for share in received %}
+                <tr>
+                    <td>{{ share.document.original_name }}</td>
+                    <td>{{ share.document.owner.username }}</td>
+                    <td>{{ share.permission|capitalize }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('view_document', document_id=share.document_id) }}">View</a>
+                        {% if share.permission == 'download' %}
+                        <a href="{{ url_for('download_document', document_id=share.document_id) }}">Download</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-state">No documents have been shared with you.</p>
+    {% endif %}
+
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</section>
+{% endblock %}

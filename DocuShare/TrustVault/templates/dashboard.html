@@ -1,0 +1,123 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | TrustVault{% endblock %}
+
+{% block content %}
+
+<section class="welcome-section">
+    <div>
+        <h1>Hello, {{ current_user.username }}!</h1>
+        <p class="subtitle">Your secure document workspace.</p>
+    </div>
+    <a href="{{ url_for('upload') }}" class="btn btn-primary">+ Upload Document</a>
+</section>
+
+<section class="dashboard-card">
+    <h2>📁 My Documents</h2>
+    <p class="section-description">Documents uploaded by you.</p>
+
+    {% if documents %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Document Name</th>
+                    <th>Upload Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doc in documents %}
+                <tr>
+                    <td>{{ doc.original_name }}</td>
+                    <td>{{ doc.uploaded_at.strftime('%d-%m-%Y') }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('view_document', document_id=doc.id) }}">View</a>
+                        <a href="{{ url_for('download_document', document_id=doc.id) }}">Download</a>
+                        <a href="{{ url_for('share_document', document_id=doc.id) }}">Share</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-state">You haven't uploaded any documents yet.</p>
+    {% endif %}
+</section>
+
+<section class="dashboard-card">
+    <h2>📨 Shared With Me</h2>
+    <p class="section-description">Documents shared by other users.</p>
+
+    {% if received %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Document</th>
+                    <th>Owner</th>
+                    <th>Permission</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for share in received %}
+                <tr>
+                    <td>{{ share.document.original_name }}</td>
+                    <td>{{ share.document.owner.username }}</td>
+                    <td>
+                        <span class="permission-tag">{{ share.permission|capitalize }}</span>
+                    </td>
+                    <td class="actions">
+                        <a href="{{ url_for('view_document', document_id=share.document_id) }}">View</a>
+                        {% if share.permission == 'download' %}
+                            <a href="{{ url_for('download_document', document_id=share.document_id) }}">Download</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-state">No documents have been shared with you.</p>
+    {% endif %}
+</section>
+
+<section class="dashboard-card">
+    <h2>🔒 Manage Document Access</h2>
+    <p class="section-description">Revoke access previously granted to other users.</p>
+
+    {% set active_shares = namespace(found=false) %}
+
+    {% for doc in documents %}
+        {% for share in doc.shares %}
+            {% if not share.revoked %}
+                {% set active_shares.found = true %}
+                <div class="share-row">
+                    <div>
+                        <strong>{{ doc.original_name }}</strong>
+                        <p>{{ share.recipient.email }} · {{ share.permission|capitalize }}</p>
+                    </div>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('revoke_share', share_id=share.id) }}"
+                        onsubmit="return confirm('Are you sure you want to revoke access?');"
+                    >
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-danger">Revoke Access</button>
+                    </form>
+                </div>
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+
+    {% if not active_shares.found %}
+        <p class="empty-state">No active shared access.</p>
+    {% endif %}
+</section>
+
+{% endblock %}

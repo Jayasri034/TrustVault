@@ -1,0 +1,60 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Account | TrustVault{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <div class="auth-icon">🔐</div>
+        <h1>Create Your Account</h1>
+        <p class="subtitle">Start managing your documents securely.</p>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="username">Username</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Enter username"
+                maxlength="80"
+                required
+                autocomplete="username"
+            >
+
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter email address"
+                maxlength="150"
+                required
+                autocomplete="email"
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Minimum 8 characters"
+                minlength="8"
+                required
+                autocomplete="new-password"
+            >
+
+            <button type="submit" class="btn btn-primary full-width">
+                Create Account
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            Already have an account?
+            <a href="{{ url_for('login') }}">Login here</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

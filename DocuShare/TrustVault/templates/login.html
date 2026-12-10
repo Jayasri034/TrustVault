@@ -1,0 +1,47 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login | TrustVault{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <div class="auth-icon">🛡️</div>
+        <h1>Welcome Back</h1>
+        <p class="subtitle">Login to access your secure document vault.</p>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your email"
+                required
+                autocomplete="email"
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+                autocomplete="current-password"
+            >
+
+            <button type="submit" class="btn btn-primary full-width">
+                Login Securely
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Register now</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+
+{% extends "base.html" %}
+
+{% block title %}Share Document | TrustVault{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="form-card">
+        <h1>Share Document</h1>
+        <p class="subtitle">Grant access to a registered TrustVault user.</p>
+
+        <div class="document-info">
+            <strong>Selected Document</strong>
+            <p>{{ document.original_name }}</p>
+        </div>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="email">Recipient Email Address</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter registered email"
+                required
+            >
+
+            <label for="permission">Access Permission</label>
+            <select id="permission" name="permission" required>
+                <option value="view">View Only</option>
+                <option value="download">View and Download</option>
+            </select>
+
+            <button type="submit" class="btn btn-primary full-width">
+                Share Securely
+            </button>
+
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary full-width">
+                Cancel
+            </a>
+        </form>
+    </div>
+</section>
+{% endblock %}

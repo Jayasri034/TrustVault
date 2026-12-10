@@ -1,0 +1,40 @@
+
+{% extends "base.html" %}
+
+{% block title %}Activity Log | TrustVault{% endblock %}
+
+{% block content %}
+<section class="dashboard-card">
+    <h1>Activity Log</h1>
+    <p class="subtitle">Track document-related actions in TrustVault.</p>
+
+    {% if logs %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Activity</th>
+                    <th>User</th>
+                    <th>Document</th>
+                    <th>Details</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td><span class="activity-tag">{{ log.action }}</span></td>
+                    <td>{{ log.actor.username if log.actor else 'System' }}</td>
+                    <td>{{ log.document.original_name if log.document else '-' }}</td>
+                    <td>{{ log.details or '-' }}</td>
+                    <td>{{ log.created_at.strftime('%d-%m-%Y %H:%M') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-state">No activity has been recorded yet.</p>
+    {% endif %}
+</section>
+{% endblock %}
